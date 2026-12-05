@@ -15,6 +15,7 @@ namespace JobMarketTracker
             new("gdansk", "Gdańsk"),
             new("poznan", "Poznań"),
             new("warszawa", "Warszawa"),
+            new("bydgoszcz", "Bydgoszcz"),
         ];
 
         public static readonly IReadOnlyList<ExperienceLevel> ExperienceLevels =
