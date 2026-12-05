@@ -1,0 +1,51 @@
+name: Scrape job offers
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run scraper
+        run: dotnet run --project src/JobMarketTracker --configuration Release
+
+      - name: Commit data
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -f data/offers.csv ]; then
+            echo "No data file to commit"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/offers.csv
+
+          if git diff --cached --quiet; then
+            echo "No changes in data"
+            exit 0
+          fi
+
+          git commit -m "chore(data): update offers $(TZ=Europe/Warsaw date +%F)"
+          git pull --rebase
+          git push
