@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Job Market Tracker</title>
+    <meta name="description" content="Codzienna liczba ofert pracy .NET, Java i Python na justjoin.it w Gdańsku, Poznaniu, Warszawie, Bydgoszczy i całej Polsce.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M8 22l6-6 4 4 6-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        try {
+            const theme = localStorage.getItem('job-market-tracker-theme');
+            if (theme) {
+                document.documentElement.dataset.theme = theme;
+            }
+        } catch (error) {
+        }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="container header__inner">
+            <div>
+                <h1 class="header__title">Job Market Tracker</h1>
+                <p class="header__subtitle">Oferty pracy .NET, Java i Python na justjoin.it</p>
+            </div>
+            <div class="header__meta">
+                <span class="updated" id="updated">Ładowanie danych…</span>
+                <button class="icon-button" id="theme-toggle" type="button" aria-label="Zmień motyw"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main">
+        <section class="filters" aria-label="Filtry">
+            <div class="filter">
+                <span class="filter__label" id="location-label">Lokalizacja</span>
+                <div class="segmented" id="location-filter" role="group" aria-labelledby="location-label"></div>
+            </div>
+            <div class="filter">
+                <span class="filter__label" id="experience-label">Doświadczenie</span>
+                <div class="segmented" id="experience-filter" role="group" aria-labelledby="experience-label"></div>
+            </div>
+        </section>
+
+        <section class="kpis" id="kpis" aria-label="Podsumowanie"></section>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h2 class="card__title">Liczba ofert w czasie</h2>
+                    <p class="card__hint" id="trend-hint"></p>
+                </div>
+                <div class="segmented segmented--small" id="range-filter" role="group" aria-label="Zakres dat"></div>
+            </div>
+            <div class="chart chart--trend">
+                <canvas id="trend-chart" role="img" aria-label="Wykres liczby ofert w czasie"></canvas>
+            </div>
+        </section>
+
+        <div class="grid">
+            <section class="card">
+                <div class="card__header">
+                    <div>
+                        <h2 class="card__title">Technologie × lokalizacje</h2>
+                        <p class="card__hint" id="heatmap-hint"></p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="heatmap" id="heatmap"></table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card__header">
+                    <div>
+                        <h2 class="card__title">Struktura doświadczenia</h2>
+                        <p class="card__hint" id="structure-hint"></p>
+                    </div>
+                </div>
+                <div class="chart chart--structure">
+                    <canvas id="structure-chart" role="img" aria-label="Udział poziomów doświadczenia w ofertach"></canvas>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer__inner">
+            <span>Źródło danych: <a href="https://justjoin.it" target="_blank" rel="noopener">justjoin.it</a>, aktualizacja codziennie przez GitHub Actions</span>
+            <a href="https://github.com/hstrekowski/JobMarketTracker" target="_blank" rel="noopener">Kod na GitHubie</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
