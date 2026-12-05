@@ -5,7 +5,7 @@ namespace JobMarketTracker
 {
     public sealed class CsvOfferStore
     {
-        private const string Header = "date,technology,location,offers";
+        private const string Header = "date,technology,location,experience,offers";
         private const string DateFormat = "yyyy-MM-dd";
 
         private readonly string _path;
@@ -18,11 +18,11 @@ namespace JobMarketTracker
         public async Task UpsertAsync(IEnumerable<OfferRecord> records, CancellationToken cancellationToken = default)
         {
             var rows = (await LoadAsync(cancellationToken))
-                .ToDictionary(record => (record.Date, record.Technology, record.Location));
+                .ToDictionary(record => (record.Date, record.Technology, record.Location, record.Experience));
 
             foreach (var record in records)
             {
-                rows[(record.Date, record.Technology, record.Location)] = record;
+                rows[(record.Date, record.Technology, record.Location, record.Experience)] = record;
             }
 
             await SaveAsync(rows.Values, cancellationToken);
@@ -52,7 +52,8 @@ namespace JobMarketTracker
             var ordered = records
                 .OrderBy(record => record.Date)
                 .ThenBy(record => record.Technology, StringComparer.Ordinal)
-                .ThenBy(record => record.Location, StringComparer.Ordinal);
+                .ThenBy(record => record.Location, StringComparer.Ordinal)
+                .ThenBy(record => record.Experience, StringComparer.Ordinal);
 
             foreach (var record in ordered)
             {
@@ -71,16 +72,23 @@ namespace JobMarketTracker
         private static OfferRecord Parse(string line)
         {
             var parts = line.Split(',');
-            if (parts.Length != 4)
-            {
-                throw new InvalidDataException($"Invalid CSV line: {line}");
-            }
 
+            return parts.Length switch
+            {
+                4 => CreateRecord(parts[0], parts[1], parts[2], ExperienceLevel.All.Slug, parts[3]),
+                5 => CreateRecord(parts[0], parts[1], parts[2], parts[3], parts[4]),
+                _ => throw new InvalidDataException($"Invalid CSV line: {line}"),
+            };
+        }
+
+        private static OfferRecord CreateRecord(string date, string technology, string location, string experience, string offers)
+        {
             return new OfferRecord(
-                DateOnly.ParseExact(parts[0], DateFormat, CultureInfo.InvariantCulture),
-                parts[1],
-                parts[2],
-                int.Parse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture));
+                DateOnly.ParseExact(date, DateFormat, CultureInfo.InvariantCulture),
+                technology,
+                location,
+                experience,
+                int.Parse(offers, NumberStyles.None, CultureInfo.InvariantCulture));
         }
 
         private static string Format(OfferRecord record)
@@ -90,6 +98,7 @@ namespace JobMarketTracker
                 record.Date.ToString(DateFormat, CultureInfo.InvariantCulture),
                 record.Technology,
                 record.Location,
+                record.Experience,
                 record.Offers.ToString(CultureInfo.InvariantCulture));
         }
     }

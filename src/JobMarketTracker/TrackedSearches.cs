@@ -17,6 +17,17 @@ namespace JobMarketTracker
             new("warszawa", "Warszawa"),
         ];
 
+        public static readonly IReadOnlyList<ExperienceLevel> ExperienceLevels =
+        [
+            ExperienceLevel.All,
+            new("internship", "Intern"),
+            new("junior", "Junior"),
+            new("mid", "Mid"),
+            new("senior", "Senior"),
+            new("team-leader-manager", "Team Leader / Manager"),
+            new("c-level", "C-level"),
+        ];
+
         public static readonly TimeSpan DelayBetweenRequests = TimeSpan.FromSeconds(2);
     }
 }

@@ -23,13 +23,20 @@ namespace JobMarketTracker
             return client;
         }
 
-        public async Task<OfferCount> GetOfferCountAsync(Technology technology, Location location, CancellationToken cancellationToken = default)
+        public async Task<OfferCount> GetOfferCountAsync(
+            Technology technology,
+            Location location,
+            ExperienceLevel experienceLevel,
+            CancellationToken cancellationToken = default)
         {
-            var path = $"{location.Slug}/{technology.Slug}";
+            var path = experienceLevel.IsAll
+                ? $"{location.Slug}/{technology.Slug}"
+                : $"{location.Slug}/{technology.Slug}?experience-levels={experienceLevel.Slug}";
+
             var html = await GetPageAsync(path, cancellationToken);
 
             return OfferCountParser.TryParse(html, out var offers)
-                ? new OfferCount(technology, location, offers)
+                ? new OfferCount(technology, location, experienceLevel, offers)
                 : throw new InvalidDataException($"Offer count not found in page title of {path}");
         }
 
