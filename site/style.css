@@ -310,11 +310,6 @@ p {
     letter-spacing: -0.02em;
 }
 
-.kpi__share {
-    color: var(--text-secondary);
-    font-size: 13px;
-}
-
 .kpi__deltas {
     display: flex;
     flex-wrap: wrap;
@@ -463,11 +458,6 @@ p {
 .heatmap__value {
     font-size: 16px;
     font-weight: 700;
-}
-
-.heatmap__share {
-    font-size: 11px;
-    opacity: 0.8;
 }
 
 .visually-hidden {
