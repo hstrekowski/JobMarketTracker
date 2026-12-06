@@ -21,7 +21,7 @@ The whole pipeline runs without any manual work: scraping, committing the data a
 ## How it works
 
 ```
-GitHub Actions (daily, 06:00 UTC)
+GitHub Actions (daily, 05:13 UTC)
   |
   +-- scrape job (.NET 10)
   |     JustJoinClient       fetches 168 listing pages
