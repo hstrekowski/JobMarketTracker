@@ -1,0 +1,111 @@
+# Job Market Tracker
+
+Daily tracker of .NET, Java and Python job offers on [justjoin.it](https://justjoin.it), broken down by city and experience level.
+
+**Live dashboard: [hstrekowski.github.io/JobMarketTracker](https://hstrekowski.github.io/JobMarketTracker/)**
+
+## About
+
+Every day a GitHub Actions workflow runs a C# scraper that collects the number of job offers for each combination of:
+
+| Dimension | Values |
+|---|---|
+| Technology | .NET, Java, Python |
+| Location | All of Poland, Gdańsk, Poznań, Warszawa, Bydgoszcz |
+| Experience level | All, Intern, Junior, Mid, Senior, Team Leader / Manager, C-level |
+
+That gives 105 measurements per day. The results are appended to a CSV file in this repository and published to GitHub Pages, where a static dashboard shows current numbers, day-over-day and week-over-week changes, trends over time, a technology × location heatmap and the experience level structure of the market.
+
+The whole pipeline runs without any manual work: scraping, committing the data and deploying the site.
+
+## How it works
+
+```
+GitHub Actions (daily, 06:00 UTC)
+  |
+  +-- scrape job (.NET 10)
+  |     JustJoinClient       fetches 105 listing pages
+  |     OfferCountParser     reads the offer count from the page <title>
+  |     OfferCountValidator  checks that experience levels add up to the total
+  |     CsvOfferStore        upserts today's rows into data/offers.csv
+  |     -> commit by github-actions[bot] to main
+  |
+  +-- deploy job (reusable workflow)
+        site/ + data/offers.csv -> GitHub Pages
+                                       |
+                    dashboard loads the CSV and renders charts in the browser
+```
+
+### Data source
+
+Each justjoin.it listing page contains the offer count in its title, for example:
+
+```
+https://justjoin.it/job-offers/gdansk/net?experience-levels=junior
+<title>Jobs Net Gdańsk - 4 job offers | Just Join IT</title>
+```
+
+### Reliability
+
+- Network errors are retried with an increasing delay, with a 2 second pause between requests
+- A page without a recognizable offer count fails the run, so a change in the page format is noticed immediately
+- justjoin.it silently ignores unknown filters, so the experience level counts are validated against the total; inconsistent rows are not saved and the run fails
+- Successful results are saved even if some requests fail
+- Running the scraper more than once a day overwrites that day's rows instead of duplicating them
+- A failed run turns the workflow red and GitHub sends an email notification
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Scraper | C#, .NET 10, HttpClient, source-generated regular expressions |
+| Data | CSV stored in the repository |
+| Automation | GitHub Actions: scheduled workflow, reusable workflow, job dependencies, concurrency control, scoped permissions |
+| Hosting | GitHub Pages deployed from GitHub Actions |
+| Frontend | HTML, CSS, vanilla JavaScript, Chart.js, light and dark theme, responsive layout |
+
+## Data format
+
+`data/offers.csv`
+
+```
+date,technology,location,experience,offers
+2026-12-06,net,gdansk,all,59
+2026-12-06,net,gdansk,junior,4
+2026-12-06,net,gdansk,mid,21
+```
+
+| Column | Description |
+|---|---|
+| `date` | Day of the measurement (Europe/Warsaw time zone) |
+| `technology` | justjoin.it category slug: `net`, `java`, `python` |
+| `location` | justjoin.it location slug, `all-locations` for the whole country |
+| `experience` | `all` for the unfiltered count, otherwise the justjoin.it experience level slug |
+| `offers` | Number of offers |
+
+## Project structure
+
+```
+src/JobMarketTracker/       C# console app (scraper)
+data/offers.csv             collected data
+site/                       dashboard (index.html, style.css, app.js)
+.github/workflows/
+  scrape.yml                daily scrape, data commit and deploy
+  pages.yml                 GitHub Pages deployment
+```
+
+## Running locally
+
+Requires the .NET 10 SDK. Run from the repository root:
+
+```
+dotnet run --project src/JobMarketTracker
+```
+
+The results are written to `data/offers.csv`. A different output path can be passed as the first argument:
+
+```
+dotnet run --project src/JobMarketTracker -- path/to/offers.csv
+```
+
+Tracked technologies, locations and experience levels are configured in `src/JobMarketTracker/TrackedSearches.cs`.
