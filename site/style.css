@@ -15,6 +15,7 @@
     --tech-net: #257de0;
     --tech-java: #f47230;
     --tech-python: #00b894;
+    --tech-all: #666666;
     --heat: #257de0;
     --level-1: #84b9f3;
     --level-2: #519ced;
@@ -50,6 +51,7 @@
         --tech-net: #338ced;
         --tech-java: #e76624;
         --tech-python: #00a888;
+        --tech-all: #9c9c9c;
         --heat: #338ced;
         --level-1: #cce3fd;
         --level-2: #9dc8f7;
@@ -83,6 +85,7 @@
     --tech-net: #338ced;
     --tech-java: #e76624;
     --tech-python: #00a888;
+    --tech-all: #9c9c9c;
     --heat: #338ced;
     --level-1: #cce3fd;
     --level-2: #9dc8f7;
@@ -255,7 +258,7 @@ p {
 
 .kpis {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -415,6 +418,11 @@ p {
     color: #ffffff;
 }
 
+.heatmap__row--market th,
+.heatmap__row--market td {
+    border-top: 1px dashed var(--axis);
+}
+
 .heatmap__cell.is-selected {
     box-shadow: inset 0 0 0 2px var(--accent);
 }
@@ -471,6 +479,12 @@ p {
     gap: 8px 16px;
     padding-top: 16px;
     padding-bottom: 24px;
+}
+
+@media (max-width: 1000px) {
+    .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 900px) {
