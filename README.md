@@ -1,6 +1,6 @@
 # Job Market Tracker
 
-Daily tracker of .NET, Java and Python job offers on [justjoin.it](https://justjoin.it), broken down by city and experience level.
+Daily tracker of .NET, Java and Python job offers on [justjoin.it](https://justjoin.it), broken down by city, remote work and experience level.
 
 **Live dashboard: [hstrekowski.github.io/JobMarketTracker](https://hstrekowski.github.io/JobMarketTracker/)**
 
@@ -11,10 +11,10 @@ Every day a GitHub Actions workflow runs a C# scraper that collects the number o
 | Dimension | Values |
 |---|---|
 | Technology | .NET, Java, Python |
-| Location | All of Poland, Gdańsk, Poznań, Warszawa, Bydgoszcz |
+| Location | All of Poland, Remote, Gdańsk, Poznań, Warszawa, Bydgoszcz |
 | Experience level | All, Intern, Junior, Mid, Senior, Team Leader / Manager, C-level |
 
-That gives 105 measurements per day. The results are appended to a CSV file in this repository and published to GitHub Pages, where a static dashboard shows current numbers, day-over-day and week-over-week changes, trends over time, a technology × location heatmap and the experience level structure of the market.
+That gives 126 measurements per day. The results are appended to a CSV file in this repository and published to GitHub Pages, where a static dashboard shows current numbers, day-over-day and week-over-week changes, trends over time, a technology × location heatmap and the experience level structure of the market.
 
 The whole pipeline runs without any manual work: scraping, committing the data and deploying the site.
 
@@ -24,7 +24,7 @@ The whole pipeline runs without any manual work: scraping, committing the data a
 GitHub Actions (daily, 06:00 UTC)
   |
   +-- scrape job (.NET 10)
-  |     JustJoinClient       fetches 105 listing pages
+  |     JustJoinClient       fetches 126 listing pages
   |     OfferCountParser     reads the offer count from the page <title>
   |     OfferCountValidator  checks that experience levels add up to the total
   |     CsvOfferStore        upserts today's rows into data/offers.csv
@@ -79,7 +79,7 @@ date,technology,location,experience,offers
 |---|---|
 | `date` | Day of the measurement (Europe/Warsaw time zone) |
 | `technology` | justjoin.it category slug: `net`, `java`, `python` |
-| `location` | justjoin.it location slug, `all-locations` for the whole country |
+| `location` | justjoin.it location slug, `all-locations` for the whole country, `remote` for remote offers |
 | `experience` | `all` for the unfiltered count, otherwise the justjoin.it experience level slug |
 | `offers` | Number of offers |
 
