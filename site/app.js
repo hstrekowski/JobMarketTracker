@@ -4,6 +4,10 @@ const TECHNOLOGIES = [
     { slug: 'python', name: 'Python', color: '--tech-python' },
 ];
 
+const MARKET = { slug: 'all', name: 'Cały rynek IT', color: '--tech-all' };
+
+const SERIES = [...TECHNOLOGIES, MARKET];
+
 const LOCATIONS = [
     { slug: 'all-locations', name: 'Cała Polska' },
     { slug: 'remote', name: 'Zdalnie' },
@@ -41,7 +45,7 @@ const shortDateFormat = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month
 const longDateFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const state = loadFilters();
-const hiddenTechnologies = new Set();
+const hiddenTechnologies = new Set([MARKET.slug]);
 const charts = {};
 let dataset = null;
 
@@ -174,7 +178,7 @@ function renderKpis() {
     const previous = dataset.dates.length > 1 ? dataset.dates[dataset.dates.length - 2] : null;
     const weekAgo = findDateOnOrBefore(shiftIsoDate(latest, -7));
 
-    document.getElementById('kpis').innerHTML = TECHNOLOGIES.map(technology => {
+    document.getElementById('kpis').innerHTML = SERIES.map(technology => {
         const current = dataset.get(latest, technology.slug, state.location, state.experience);
         const previousValue = previous ? dataset.get(previous, technology.slug, state.location, state.experience) : null;
         const weekAgoValue = weekAgo ? dataset.get(weekAgo, technology.slug, state.location, state.experience) : null;
@@ -207,6 +211,11 @@ function describeShare(technology, current) {
         return total ? `${formatShare(current / total)} wszystkich ofert` : '&nbsp;';
     }
 
+    if (technology.slug !== MARKET.slug) {
+        const market = dataset.get(dataset.latestDate, MARKET.slug, state.location, state.experience);
+        return market ? `${formatShare(current / market)} całego rynku IT` : 'wszystkie oferty w Polsce';
+    }
+
     return 'wszystkie oferty w Polsce';
 }
 
@@ -231,9 +240,9 @@ function renderTrend() {
     const surface = cssVar('--surface');
 
     document.getElementById('trend-hint').textContent =
-        `${locationName(state.location)} · ${experienceName(state.experience)} · kliknij legendę, aby ukryć technologię`;
+        `${locationName(state.location)} · ${experienceName(state.experience)} · kliknij legendę, aby pokazać lub ukryć serię`;
 
-    const datasets = TECHNOLOGIES.map(technology => {
+    const datasets = SERIES.map(technology => {
         const color = cssVar(technology.color);
         return {
             label: technology.name,
@@ -279,7 +288,7 @@ function renderTrend() {
                 legend: {
                     ...legendOptions(),
                     onClick: (event, item) => {
-                        const slug = TECHNOLOGIES[item.datasetIndex].slug;
+                        const slug = SERIES[item.datasetIndex].slug;
                         if (hiddenTechnologies.has(slug)) {
                             hiddenTechnologies.delete(slug);
                         } else {
@@ -320,12 +329,13 @@ function renderHeatmap() {
             </tr>
         </thead>`;
 
-    const rows = TECHNOLOGIES.map(technology => {
+    const rows = SERIES.map(technology => {
         const total = dataset.get(latest, technology.slug, ALL_LOCATIONS, state.experience);
+        const isMarket = technology.slug === MARKET.slug;
 
         const cells = LOCATIONS.map(location => {
             const value = dataset.get(latest, technology.slug, location.slug, state.experience);
-            const isTotal = location.slug === ALL_LOCATIONS;
+            const isTotal = isMarket || location.slug === ALL_LOCATIONS;
             const intensity = isTotal || value === null ? 0 : value / max;
             const classes = [
                 'heatmap__cell',
@@ -333,7 +343,7 @@ function renderHeatmap() {
                 intensity > 0.55 ? 'heatmap__cell--strong' : '',
                 location.slug === state.location ? 'is-selected' : '',
             ].filter(Boolean).join(' ');
-            const share = !isTotal && value !== null && total
+            const share = location.slug !== ALL_LOCATIONS && value !== null && total
                 ? `<span class="heatmap__share">${formatShare(value / total)} PL</span>`
                 : '<span class="heatmap__share">&nbsp;</span>';
             const title = `${technology.name}, ${location.name}, ${experienceName(state.experience)}: ${formatValue(value)} ofert. Otwórz na justjoin.it`;
@@ -347,7 +357,7 @@ function renderHeatmap() {
                 </td>`;
         }).join('');
 
-        return `<tr><th scope="row">${technology.name}</th>${cells}</tr>`;
+        return `<tr class="${isMarket ? 'heatmap__row--market' : ''}"><th scope="row">${technology.name}</th>${cells}</tr>`;
     }).join('');
 
     document.getElementById('heatmap').innerHTML = `${head}<tbody>${rows}</tbody>`;
@@ -356,7 +366,7 @@ function renderHeatmap() {
 function renderStructure() {
     const latest = dataset.latestDate;
     const levels = EXPERIENCE_LEVELS.filter(level => level.slug !== ALL_LEVELS);
-    const counts = TECHNOLOGIES.map(technology =>
+    const counts = SERIES.map(technology =>
         levels.map(level => dataset.get(latest, technology.slug, state.location, level.slug) ?? 0));
     const totals = counts.map(row => row.reduce((sum, value) => sum + value, 0));
     const surface = cssVar('--surface');
@@ -379,7 +389,7 @@ function renderStructure() {
 
     replaceChart('structure', 'structure-chart', {
         type: 'bar',
-        data: { labels: TECHNOLOGIES.map(technology => technology.name), datasets },
+        data: { labels: SERIES.map(technology => technology.name), datasets },
         options: {
             indexAxis: 'y',
             maintainAspectRatio: false,
@@ -620,7 +630,9 @@ function findDateOnOrBefore(isoDate) {
 }
 
 function offersUrl(technology, location, experience) {
-    const base = `https://justjoin.it/job-offers/${location}/${technology}`;
+    const base = technology === MARKET.slug
+        ? `https://justjoin.it/job-offers/${location}`
+        : `https://justjoin.it/job-offers/${location}/${technology}`;
     return experience === ALL_LEVELS ? base : `${base}?experience-levels=${experience}`;
 }
 
