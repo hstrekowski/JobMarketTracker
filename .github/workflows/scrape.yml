@@ -19,6 +19,8 @@ jobs:
 
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
+      date: ${{ steps.report.outputs.date }}
+      report: ${{ steps.report.outputs.html }}
 
     steps:
       - name: Checkout
@@ -30,7 +32,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Run scraper
-        run: dotnet run --project src/JobMarketTracker --configuration Release
+        run: dotnet run --project src/JobMarketTracker --configuration Release -- data/offers.csv "$RUNNER_TEMP/report.html"
 
       - name: Commit data
         id: commit
@@ -54,6 +56,17 @@ jobs:
 
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Read report
+        id: report
+        run: |
+          {
+            echo "date=$(TZ=Europe/Warsaw date +%F)"
+            echo "html<<REPORT_EOF"
+            cat "$RUNNER_TEMP/report.html"
+            echo
+            echo "REPORT_EOF"
+          } >> "$GITHUB_OUTPUT"
+
   deploy:
     needs: scrape
     if: ${{ !cancelled() }}
@@ -66,3 +79,25 @@ jobs:
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.scrape.outputs.sha }}
+
+  notify:
+    needs: [scrape, deploy]
+    if: ${{ needs.scrape.result == 'success' && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions: {}
+
+    steps:
+      - name: Send report
+        uses: dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: Job Market Tracker <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_USERNAME }}
+          subject: "Job Market Tracker: dane z ${{ needs.scrape.outputs.date }}"
+          html_body: ${{ needs.scrape.outputs.report }}

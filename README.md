@@ -28,12 +28,16 @@ GitHub Actions (daily, 06:00 UTC)
   |     OfferCountParser     reads the offer count from the page <title>
   |     OfferCountValidator  checks that experience levels add up to the total
   |     CsvOfferStore        upserts today's rows into data/offers.csv
+  |     DailyReport          builds an HTML summary with day-over-day changes
   |     -> commit by github-actions[bot] to main
   |
   +-- deploy job (reusable workflow)
-        site/ + data/offers.csv -> GitHub Pages
-                                       |
-                    dashboard loads the CSV and renders charts in the browser
+  |     site/ + data/offers.csv -> GitHub Pages
+  |                                    |
+  |                 dashboard loads the CSV and renders charts in the browser
+  |
+  +-- notify job
+        emails the daily summary with a link to the dashboard
 ```
 
 ### Data source
@@ -53,6 +57,7 @@ https://justjoin.it/job-offers/gdansk/net?experience-levels=junior
 - Successful results are saved even if some requests fail
 - Running the scraper more than once a day overwrites that day's rows instead of duplicating them
 - A failed run turns the workflow red and GitHub sends an email notification
+- A successful run sends an email with the offer counts per technology and location, the change since the previous measurement and a link to the dashboard
 
 ## Tech stack
 
@@ -90,9 +95,18 @@ src/JobMarketTracker/       C# console app (scraper)
 data/offers.csv             collected data
 site/                       dashboard (index.html, style.css, app.js)
 .github/workflows/
-  scrape.yml                daily scrape, data commit and deploy
+  scrape.yml                daily scrape, data commit, deploy and email report
   pages.yml                 GitHub Pages deployment
 ```
+
+## Email report
+
+The notify job sends the report through Gmail SMTP and needs two repository secrets:
+
+| Secret | Value |
+|---|---|
+| `MAIL_USERNAME` | Gmail address used as the sender and the recipient |
+| `MAIL_PASSWORD` | Google app password for that account |
 
 ## Running locally
 
@@ -106,6 +120,12 @@ The results are written to `data/offers.csv`. A different output path can be pas
 
 ```
 dotnet run --project src/JobMarketTracker -- path/to/offers.csv
+```
+
+An optional second argument writes the HTML email report to the given file:
+
+```
+dotnet run --project src/JobMarketTracker -- data/offers.csv report.html
 ```
 
 Tracked technologies, locations and experience levels are configured in `src/JobMarketTracker/TrackedSearches.cs`.
