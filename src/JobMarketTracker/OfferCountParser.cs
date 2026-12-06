@@ -10,14 +10,21 @@ namespace JobMarketTracker
         {
             count = 0;
 
-            var title = TitleRegex().Match(html);
-            if (!title.Success)
+            var titleMatch = TitleRegex().Match(html);
+            if (!titleMatch.Success)
             {
                 return false;
             }
 
-            var offers = OffersRegex().Match(WebUtility.HtmlDecode(title.Groups[1].Value));
-            return offers.Success && int.TryParse(offers.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out count);
+            var title = WebUtility.HtmlDecode(titleMatch.Groups[1].Value).Trim();
+
+            var offers = OffersRegex().Match(title);
+            if (offers.Success)
+            {
+                return int.TryParse(offers.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out count);
+            }
+
+            return ListingTitleRegex().IsMatch(title);
         }
 
         [GeneratedRegex(@"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
@@ -25,5 +32,8 @@ namespace JobMarketTracker
 
         [GeneratedRegex(@"(\d+)\s+job\s+offers?\b", RegexOptions.IgnoreCase)]
         private static partial Regex OffersRegex();
+
+        [GeneratedRegex(@"^Jobs\s.+\|\s*Just Join IT$", RegexOptions.IgnoreCase)]
+        private static partial Regex ListingTitleRegex();
     }
 }
