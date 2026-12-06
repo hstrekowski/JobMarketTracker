@@ -33,7 +33,7 @@ namespace JobMarketTracker
         [GeneratedRegex(@"(\d+)\s+job\s+offers?\b", RegexOptions.IgnoreCase)]
         private static partial Regex OffersRegex();
 
-        [GeneratedRegex(@"^Jobs\s.+\|\s*Just Join IT$", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(Remote\s+)?Jobs\b.*\|\s*Just Join IT$", RegexOptions.IgnoreCase)]
         private static partial Regex ListingTitleRegex();
     }
 }
