@@ -14,9 +14,14 @@ namespace JobMarketTracker
             var today = GetPolishDate();
 
             var scrapeResult = await ScrapeAsync();
-            await SaveAsync(scrapeResult.Counts, today, csvPath);
 
-            return scrapeResult.Failures == 0 ? 0 : 1;
+            var inconsistencies = OfferCountValidator.FindLevelInconsistencies(scrapeResult.Counts);
+            ReportInconsistencies(inconsistencies);
+
+            var validCounts = OfferCountValidator.ExcludeInconsistentLevels(scrapeResult.Counts, inconsistencies);
+            await SaveAsync(validCounts, today, csvPath);
+
+            return scrapeResult.Failures == 0 && inconsistencies.Count == 0 ? 0 : 1;
         }
 
         private static async Task<ScrapeResult> ScrapeAsync()
@@ -52,6 +57,17 @@ namespace JobMarketTracker
             }
 
             return new ScrapeResult(counts, failures);
+        }
+
+        private static void ReportInconsistencies(IReadOnlyList<LevelInconsistency> inconsistencies)
+        {
+            foreach (var inconsistency in inconsistencies)
+            {
+                Console.Error.WriteLine(
+                    $"{inconsistency.Technology.Name,-8} {inconsistency.Location.Name,-12} INCONSISTENT: " +
+                    $"experience levels sum to {inconsistency.LevelsSum}, total is {inconsistency.Total}. " +
+                    "Experience level rows skipped, check the experience-levels filter on justjoin.it");
+            }
         }
 
         private static async Task SaveAsync(IReadOnlyList<OfferCount> counts, DateOnly date, string csvPath)
