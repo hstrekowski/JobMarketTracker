@@ -4,9 +4,14 @@ namespace JobMarketTracker
 {
     public static class Program
     {
-        public static async Task<int> Main()
+        private const string DefaultCsvPath = "data/offers.csv";
+
+        public static async Task<int> Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+
+            var csvPath = args.Length > 0 ? args[0] : DefaultCsvPath;
+            var today = GetPolishDate();
 
             using var httpClient = JustJoinClient.CreateHttpClient();
             var client = new JustJoinClient(httpClient);
@@ -33,7 +38,20 @@ namespace JobMarketTracker
                 }
             }
 
+            if (results.Count > 0)
+            {
+                var records = results.Select(result => new OfferRecord(today, result.Technology.Slug, result.Location.Slug, result.Offers));
+                await new CsvOfferStore(csvPath).UpsertAsync(records);
+                Console.WriteLine($"Saved {results.Count} rows for {today:yyyy-MM-dd} to {csvPath}");
+            }
+
             return failures == 0 ? 0 : 1;
+        }
+
+        private static DateOnly GetPolishDate()
+        {
+            var polandTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, polandTimeZone));
         }
     }
 }
