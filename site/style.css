@@ -17,15 +17,16 @@
     --tech-java: #e8590c;
     --tech-python: #2f6fb0;
     --tech-all: #4a4a4a;
-    --heat: #257de0;
-    --level-1: #84b9f3;
-    --level-2: #519ced;
-    --level-3: #257de0;
-    --level-4: #1b64be;
-    --level-5: #0f4a96;
-    --level-6: #0e3d7e;
-    --level-1-ink: #0b0b0b;
-    --level-2-ink: #0b0b0b;
+    --heat: #3d3d3d;
+    --heat-strong-ink: #ffffff;
+    --level-1: #ababab;
+    --level-2: #8e8e8e;
+    --level-3: #727272;
+    --level-4: #575757;
+    --level-5: #3d3d3d;
+    --level-6: #222222;
+    --level-1-ink: #111111;
+    --level-2-ink: #111111;
     --level-3-ink: #ffffff;
     --level-4-ink: #ffffff;
     --level-5-ink: #ffffff;
@@ -54,17 +55,18 @@
         --tech-java: #ee6a2c;
         --tech-python: #25a3c8;
         --tech-all: #cfcfcf;
-        --heat: #338ced;
-        --level-1: #cce3fd;
-        --level-2: #9dc8f7;
-        --level-3: #519ced;
-        --level-4: #257de0;
-        --level-5: #1757ac;
-        --level-6: #0f4a96;
-        --level-1-ink: #0b0b0b;
-        --level-2-ink: #0b0b0b;
-        --level-3-ink: #0b0b0b;
-        --level-4-ink: #ffffff;
+        --heat: #e6e6e6;
+        --heat-strong-ink: #111111;
+        --level-1: #f2f2f2;
+        --level-2: #d1d1d1;
+        --level-3: #adadad;
+        --level-4: #8a8a8a;
+        --level-5: #696969;
+        --level-6: #4d4d4d;
+        --level-1-ink: #111111;
+        --level-2-ink: #111111;
+        --level-3-ink: #111111;
+        --level-4-ink: #111111;
         --level-5-ink: #ffffff;
         --level-6-ink: #ffffff;
     }
@@ -89,17 +91,18 @@
     --tech-java: #ee6a2c;
     --tech-python: #25a3c8;
     --tech-all: #cfcfcf;
-    --heat: #338ced;
-    --level-1: #cce3fd;
-    --level-2: #9dc8f7;
-    --level-3: #519ced;
-    --level-4: #257de0;
-    --level-5: #1757ac;
-    --level-6: #0f4a96;
-    --level-1-ink: #0b0b0b;
-    --level-2-ink: #0b0b0b;
-    --level-3-ink: #0b0b0b;
-    --level-4-ink: #ffffff;
+    --heat: #e6e6e6;
+    --heat-strong-ink: #111111;
+    --level-1: #f2f2f2;
+    --level-2: #d1d1d1;
+    --level-3: #adadad;
+    --level-4: #8a8a8a;
+    --level-5: #696969;
+    --level-6: #4d4d4d;
+    --level-1-ink: #111111;
+    --level-2-ink: #111111;
+    --level-3-ink: #111111;
+    --level-4-ink: #111111;
     --level-5-ink: #ffffff;
     --level-6-ink: #ffffff;
 }
@@ -429,7 +432,7 @@ p {
 }
 
 .heatmap__cell--strong {
-    color: #ffffff;
+    color: var(--heat-strong-ink);
 }
 
 .heatmap__row--market th,
