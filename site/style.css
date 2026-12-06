@@ -1,76 +1,4 @@
 :root {
-    color-scheme: light;
-    --page: #f9f9f9;
-    --surface: #ffffff;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --grid: #e7e7e7;
-    --axis: #c2c2c2;
-    --border: rgba(11, 11, 11, 0.1);
-    --hover: rgba(11, 11, 11, 0.05);
-    --control-active: #e8e8e8;
-    --control-active-border: #8c8c8c;
-    --control-active-ink: #111111;
-    --up: #006c10;
-    --down: #c4302f;
-    --tech-net: #7c3aed;
-    --tech-java: #e8590c;
-    --tech-python: #2f6fb0;
-    --tech-all: #4a4a4a;
-    --heat: #257de0;
-    --level-1: #84b9f3;
-    --level-2: #519ced;
-    --level-3: #257de0;
-    --level-4: #1b64be;
-    --level-5: #0f4a96;
-    --level-6: #0e3d7e;
-    --level-1-ink: #0b0b0b;
-    --level-2-ink: #0b0b0b;
-    --level-3-ink: #ffffff;
-    --level-4-ink: #ffffff;
-    --level-5-ink: #ffffff;
-    --level-6-ink: #ffffff;
-    --radius: 12px;
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-        color-scheme: dark;
-        --page: #0b0b0b;
-        --surface: #191919;
-        --text-primary: #efefef;
-        --text-secondary: #9c9c9c;
-        --grid: #303030;
-        --axis: #474747;
-        --border: rgba(255, 255, 255, 0.1);
-        --hover: rgba(255, 255, 255, 0.06);
-        --control-active: #e6e6e6;
-        --control-active-border: #e6e6e6;
-        --control-active-ink: #111111;
-        --up: #53c556;
-        --down: #eb6263;
-        --tech-net: #9f6ef5;
-        --tech-java: #ee6a2c;
-        --tech-python: #25a3c8;
-        --tech-all: #cfcfcf;
-        --heat: #338ced;
-        --level-1: #cce3fd;
-        --level-2: #9dc8f7;
-        --level-3: #519ced;
-        --level-4: #257de0;
-        --level-5: #1757ac;
-        --level-6: #0f4a96;
-        --level-1-ink: #0b0b0b;
-        --level-2-ink: #0b0b0b;
-        --level-3-ink: #0b0b0b;
-        --level-4-ink: #ffffff;
-        --level-5-ink: #ffffff;
-        --level-6-ink: #ffffff;
-    }
-}
-
-:root[data-theme="dark"] {
     color-scheme: dark;
     --page: #0b0b0b;
     --surface: #191919;
@@ -81,7 +9,6 @@
     --border: rgba(255, 255, 255, 0.1);
     --hover: rgba(255, 255, 255, 0.06);
     --control-active: #e6e6e6;
-    --control-active-border: #e6e6e6;
     --control-active-ink: #111111;
     --up: #53c556;
     --down: #eb6263;
@@ -89,19 +16,21 @@
     --tech-java: #ee6a2c;
     --tech-python: #25a3c8;
     --tech-all: #cfcfcf;
-    --heat: #338ced;
-    --level-1: #cce3fd;
-    --level-2: #9dc8f7;
-    --level-3: #519ced;
-    --level-4: #257de0;
-    --level-5: #1757ac;
-    --level-6: #0f4a96;
-    --level-1-ink: #0b0b0b;
-    --level-2-ink: #0b0b0b;
-    --level-3-ink: #0b0b0b;
-    --level-4-ink: #ffffff;
+    --heat: #e6e6e6;
+    --level-1: #f2f2f2;
+    --level-2: #d1d1d1;
+    --level-3: #adadad;
+    --level-4: #8a8a8a;
+    --level-5: #696969;
+    --level-6: #4d4d4d;
+    --level-1-ink: #111111;
+    --level-2-ink: #111111;
+    --level-3-ink: #111111;
+    --level-4-ink: #111111;
     --level-5-ink: #ffffff;
     --level-6-ink: #ffffff;
+    --radius: 12px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -170,20 +99,6 @@ p {
     text-align: right;
 }
 
-.icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
 .download-button {
     display: inline-flex;
     align-items: center;
@@ -200,8 +115,7 @@ p {
     white-space: nowrap;
 }
 
-.download-button:hover,
-.icon-button:hover {
+.download-button:hover {
     background: var(--hover);
 }
 
@@ -265,7 +179,6 @@ p {
 .segmented__option[aria-pressed="true"] {
     background: var(--control-active);
     color: var(--control-active-ink);
-    box-shadow: inset 0 0 0 1px var(--control-active-border);
 }
 
 .segmented--small .segmented__option {
@@ -429,7 +342,7 @@ p {
 }
 
 .heatmap__cell--strong {
-    color: #ffffff;
+    color: #111111;
 }
 
 .heatmap__row--market th,
@@ -438,7 +351,7 @@ p {
 }
 
 .heatmap__cell.is-selected {
-    box-shadow: inset 0 0 0 2px var(--control-active-border);
+    box-shadow: inset 0 0 0 2px var(--control-active);
 }
 
 .heatmap__cell a {
