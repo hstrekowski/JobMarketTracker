@@ -7,11 +7,19 @@ namespace JobMarketTracker
     public static class DailyReport
     {
         private const string DashboardUrl = "https://hstrekowski.github.io/JobMarketTracker/";
-        private const string MarketName = "Cały rynek IT";
-        private const string IncreaseColor = "#1a7f37";
-        private const string DecreaseColor = "#cf222e";
-        private const string NeutralColor = "#59636e";
-        private const string BorderColor = "#d1d9e0";
+        private const string SourceUrl = "https://justjoin.it";
+        private const string MarketHeader = "Cały<br>rynek IT";
+        private const string PageColor = "#0b0b0b";
+        private const string SurfaceColor = "#191919";
+        private const string DividerColor = "#2e2e2e";
+        private const string TextPrimaryColor = "#efefef";
+        private const string TextSecondaryColor = "#9c9c9c";
+        private const string ButtonColor = "#e6e6e6";
+        private const string ButtonTextColor = "#111111";
+        private const string IncreaseColor = "#39c63e";
+        private const string DecreaseColor = "#e72323";
+        private const string NeutralColor = "#808080";
+        private const string FontFamily = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
 
         private static readonly CultureInfo PolishCulture = CultureInfo.GetCultureInfo("pl-PL");
 
@@ -34,40 +42,70 @@ namespace JobMarketTracker
             var measurements = records.Count(record => record.Date == date);
 
             var builder = new StringBuilder();
-            builder.Append("<!DOCTYPE html><html lang=\"pl\"><head><meta charset=\"utf-8\"></head>");
-            builder.Append("<body style=\"margin:0;padding:24px;background:#f4f5f7;font-family:'Segoe UI',Arial,sans-serif;color:#1f2328;\">");
-            builder.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:680px;margin:0 auto;background:#ffffff;border-radius:8px;\">");
+            AppendHead(builder);
 
-            builder.Append("<tr><td style=\"padding:24px 24px 8px;\">");
-            builder.Append("<h1 style=\"margin:0;font-size:20px;\">Job Market Tracker</h1>");
-            builder.Append($"<p style=\"margin:4px 0 0;font-size:14px;color:{NeutralColor};\">");
-            builder.Append($"Dane z {Encode(FormatDate(date))} · pobrano {measurements} pomiarów z justjoin.it</p>");
+            builder.Append($"<body class=\"body\" style=\"margin:0;padding:0;{Fill(PageColor)}\">");
+            builder.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"{PageColor}\" style=\"{Fill(PageColor)}\">");
+            builder.Append("<tr><td align=\"center\" style=\"padding:16px 8px;\">");
+            builder.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"{SurfaceColor}\" style=\"max-width:560px;border-radius:12px;{Fill(SurfaceColor)}\">");
+
+            builder.Append("<tr><td style=\"padding:20px 14px 4px;\">");
+            builder.Append(Protect($"<div style=\"font-size:22px;font-weight:700;line-height:1.2;color:{TextPrimaryColor};\">Job Market Tracker</div>"));
+            builder.Append(Protect(
+                $"<div style=\"margin-top:6px;font-size:13px;line-height:1.5;color:{TextSecondaryColor};\">" +
+                $"Dane z {Encode(FormatDate(date))} · {measurements} pomiarów z " +
+                $"<a href=\"{SourceUrl}\" style=\"color:{TextSecondaryColor};text-decoration:underline;\">justjoin.it</a></div>"));
             builder.Append("</td></tr>");
 
-            builder.Append("<tr><td style=\"padding:16px 24px 8px;\">");
-            builder.Append("<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:14px;\">");
+            builder.Append("<tr><td style=\"padding:12px 8px 4px;\">");
+            builder.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;font-family:{FontFamily};font-variant-numeric:tabular-nums;\">");
             AppendHeaderRow(builder);
 
             foreach (var location in TrackedSearches.Locations)
             {
+                AppendDivider(builder);
                 AppendLocationRow(builder, location, current, previous);
             }
 
             builder.Append("</table>");
-            builder.Append($"<p style=\"margin:12px 0 0;font-size:12px;color:{NeutralColor};\">");
-            builder.Append(previousDate is null
-                ? "Wszystkie poziomy doświadczenia. Brak wcześniejszych danych do porównania."
-                : $"Wszystkie poziomy doświadczenia. Zmiana względem {Encode(FormatDate(previousDate.Value))}.");
-            builder.Append("</p>");
             builder.Append("</td></tr>");
 
-            builder.Append("<tr><td style=\"padding:16px 24px 24px;\">");
-            builder.Append($"<a href=\"{DashboardUrl}\" style=\"display:inline-block;padding:10px 16px;border-radius:6px;background:#257de0;color:#ffffff;font-weight:600;text-decoration:none;\">Otwórz dashboard</a>");
+            builder.Append("<tr><td style=\"padding:8px 14px 0;\">");
+            builder.Append(Protect(
+                $"<div style=\"font-size:12px;line-height:1.5;color:{TextSecondaryColor};\">" +
+                (previousDate is null
+                    ? "Wszystkie poziomy doświadczenia. Brak wcześniejszych danych do porównania."
+                    : $"Wszystkie poziomy doświadczenia. Zmiana względem {Encode(FormatDate(previousDate.Value))}.") +
+                "</div>"));
             builder.Append("</td></tr>");
 
-            builder.Append("</table></body></html>");
+            builder.Append("<tr><td style=\"padding:20px 14px 22px;\">");
+            builder.Append(Protect(
+                $"<a href=\"{DashboardUrl}\" style=\"display:inline-block;padding:10px 18px;border-radius:10px;" +
+                $"background-color:{ButtonColor};color:{ButtonTextColor};font-size:14px;font-weight:600;text-decoration:none;\">Otwórz dashboard</a>"));
+            builder.Append("</td></tr>");
+
+            builder.Append("</table>");
+            builder.Append("</td></tr></table>");
+            builder.Append("</body></html>");
 
             return builder.ToString();
+        }
+
+        private static void AppendHead(StringBuilder builder)
+        {
+            builder.Append("<!DOCTYPE html><html lang=\"pl\"><head>");
+            builder.Append("<meta charset=\"utf-8\">");
+            builder.Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
+            builder.Append("<meta name=\"color-scheme\" content=\"dark\">");
+            builder.Append("<meta name=\"supported-color-schemes\" content=\"dark\">");
+            builder.Append("<style>");
+            builder.Append(":root{color-scheme:dark;supported-color-schemes:dark;}");
+            builder.Append($"body{{margin:0;padding:0;background-color:{PageColor};font-family:{FontFamily};}}");
+            builder.Append("u + .body .gmail-screen{background:#000;mix-blend-mode:screen;}");
+            builder.Append("u + .body .gmail-difference{background:#000;mix-blend-mode:difference;}");
+            builder.Append("</style>");
+            builder.Append("</head>");
         }
 
         private static Dictionary<(string Technology, string Location), int> GetOffersByKey(
@@ -82,16 +120,25 @@ namespace JobMarketTracker
         private static void AppendHeaderRow(StringBuilder builder)
         {
             builder.Append("<tr>");
-            builder.Append($"<th align=\"left\" style=\"padding:8px;border-bottom:2px solid {BorderColor};\">Lokalizacja</th>");
+            builder.Append("<th align=\"left\" valign=\"bottom\" style=\"padding:0 6px 8px;white-space:nowrap;\">");
+            builder.Append(Protect(HeaderText("Lokalizacja")));
+            builder.Append("</th>");
 
             foreach (var technology in TrackedSearches.Technologies)
             {
-                builder.Append($"<th align=\"right\" style=\"padding:8px;border-bottom:2px solid {BorderColor};{GetMarketBorder(technology)}\">");
-                builder.Append(Encode(GetTechnologyName(technology)));
+                var label = technology.IsAll ? MarketHeader : Encode(technology.Name);
+
+                builder.Append("<th align=\"right\" valign=\"bottom\" style=\"padding:0 6px 8px;white-space:nowrap;\">");
+                builder.Append(Protect(HeaderText(label)));
                 builder.Append("</th>");
             }
 
             builder.Append("</tr>");
+        }
+
+        private static void AppendDivider(StringBuilder builder)
+        {
+            builder.Append($"<tr><td colspan=\"{TrackedSearches.Technologies.Count + 1}\" height=\"1\" style=\"height:1px;padding:0;font-size:0;line-height:0;{Fill(DividerColor)}\">&nbsp;</td></tr>");
         }
 
         private static void AppendLocationRow(
@@ -101,17 +148,19 @@ namespace JobMarketTracker
             IReadOnlyDictionary<(string Technology, string Location), int> previous)
         {
             builder.Append("<tr>");
-            builder.Append($"<td style=\"padding:8px;border-bottom:1px solid {BorderColor};\">{Encode(location.Name)}</td>");
+            builder.Append("<td valign=\"top\" style=\"padding:10px 6px;white-space:nowrap;\">");
+            builder.Append(Protect($"<div style=\"font-size:14px;line-height:1.3;color:{TextPrimaryColor};\">{Encode(location.Name)}</div>"));
+            builder.Append("</td>");
 
             foreach (var technology in TrackedSearches.Technologies)
             {
                 var key = (technology.Slug, location.Slug);
 
-                builder.Append($"<td align=\"right\" style=\"padding:8px;border-bottom:1px solid {BorderColor};{GetMarketBorder(technology)}\">");
+                builder.Append("<td align=\"right\" valign=\"top\" style=\"padding:10px 6px;white-space:nowrap;\">");
 
                 if (current.TryGetValue(key, out var offers))
                 {
-                    builder.Append($"<div style=\"font-weight:600;\">{FormatNumber(offers)}</div>");
+                    builder.Append(Protect($"<div style=\"font-size:14px;font-weight:700;line-height:1.3;color:{TextPrimaryColor};\">{FormatNumber(offers)}</div>"));
 
                     if (previous.TryGetValue(key, out var previousOffers))
                     {
@@ -120,7 +169,7 @@ namespace JobMarketTracker
                 }
                 else
                 {
-                    builder.Append($"<div style=\"color:{NeutralColor};\">—</div>");
+                    builder.Append($"<div style=\"font-size:14px;line-height:1.3;color:{NeutralColor};\">—</div>");
                 }
 
                 builder.Append("</td>");
@@ -138,17 +187,22 @@ namespace JobMarketTracker
                 _ => (NeutralColor, "0"),
             };
 
-            builder.Append($"<div style=\"font-size:12px;color:{color};\">{text}</div>");
+            builder.Append($"<div style=\"margin-top:2px;font-size:12px;font-weight:600;line-height:1.3;color:{color};\">{text}</div>");
         }
 
-        private static string GetTechnologyName(Technology technology)
+        private static string HeaderText(string html)
         {
-            return technology.IsAll ? MarketName : technology.Name;
+            return $"<div style=\"font-size:12px;font-weight:600;line-height:1.3;color:{TextSecondaryColor};\">{html}</div>";
         }
 
-        private static string GetMarketBorder(Technology technology)
+        private static string Protect(string html)
         {
-            return technology.IsAll ? $"border-left:1px solid {BorderColor};" : string.Empty;
+            return $"<div class=\"gmail-screen\"><div class=\"gmail-difference\">{html}</div></div>";
+        }
+
+        private static string Fill(string color)
+        {
+            return $"background-color:{color};background-image:linear-gradient({color},{color});";
         }
 
         private static string FormatNumber(int value)
