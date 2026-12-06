@@ -22,25 +22,35 @@ namespace JobMarketTracker
             {
                 foreach (var location in TrackedSearches.Locations)
                 {
-                    try
+                    foreach (var experienceLevel in TrackedSearches.ExperienceLevels)
                     {
-                        var result = await client.GetOfferCountAsync(technology, location);
-                        results.Add(result);
-                        Console.WriteLine($"{technology.Name,-8} {location.Name,-12} {result.Offers,6}");
-                    }
-                    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidDataException)
-                    {
-                        failures++;
-                        Console.Error.WriteLine($"{technology.Name,-8} {location.Name,-12} FAILED: {exception.Message}");
-                    }
+                        var label = $"{technology.Name,-8} {location.Name,-12} {experienceLevel.Name,-22}";
 
-                    await Task.Delay(TrackedSearches.DelayBetweenRequests);
+                        try
+                        {
+                            var result = await client.GetOfferCountAsync(technology, location, experienceLevel);
+                            results.Add(result);
+                            Console.WriteLine($"{label} {result.Offers,6}");
+                        }
+                        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidDataException)
+                        {
+                            failures++;
+                            Console.Error.WriteLine($"{label} FAILED: {exception.Message}");
+                        }
+
+                        await Task.Delay(TrackedSearches.DelayBetweenRequests);
+                    }
                 }
             }
 
             if (results.Count > 0)
             {
-                var records = results.Select(result => new OfferRecord(today, result.Technology.Slug, result.Location.Slug, result.Offers));
+                var records = results.Select(result => new OfferRecord(
+                    today,
+                    result.Technology.Slug,
+                    result.Location.Slug,
+                    result.ExperienceLevel.Slug,
+                    result.Offers));
                 await new CsvOfferStore(csvPath).UpsertAsync(records);
                 Console.WriteLine($"Saved {results.Count} rows for {today:yyyy-MM-dd} to {csvPath}");
             }
