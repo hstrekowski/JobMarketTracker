@@ -17,6 +17,9 @@ jobs:
     permissions:
       contents: write
 
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -30,25 +33,26 @@ jobs:
         run: dotnet run --project src/JobMarketTracker --configuration Release
 
       - name: Commit data
+        id: commit
         if: ${{ !cancelled() }}
         run: |
           if [ ! -f data/offers.csv ]; then
             echo "No data file to commit"
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/offers.csv
+
+            if git diff --cached --quiet; then
+              echo "No changes in data"
+            else
+              git commit -m "chore(data): update offers $(TZ=Europe/Warsaw date +%F)"
+              git pull --rebase
+              git push
+            fi
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/offers.csv
-
-          if git diff --cached --quiet; then
-            echo "No changes in data"
-            exit 0
-          fi
-
-          git commit -m "chore(data): update offers $(TZ=Europe/Warsaw date +%F)"
-          git pull --rebase
-          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: scrape
@@ -60,3 +64,5 @@ jobs:
       id-token: write
 
     uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.scrape.outputs.sha }}
