@@ -26,6 +26,10 @@
             </div>
             <div class="header__meta">
                 <span class="updated" id="updated">Ładowanie danych…</span>
+                <a class="download-button" href="data/offers.csv" download="job-market-tracker.csv" title="Pobierz wszystkie dane jako CSV">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+                    <span>CSV</span>
+                </a>
                 <button class="icon-button" id="theme-toggle" type="button" aria-label="Zmień motyw"></button>
             </div>
         </div>
@@ -88,7 +92,10 @@
     <footer class="footer">
         <div class="container footer__inner">
             <span>Źródło danych: <a href="https://justjoin.it" target="_blank" rel="noopener">justjoin.it</a>, aktualizacja codziennie przez GitHub Actions</span>
-            <a href="https://github.com/hstrekowski/JobMarketTracker" target="_blank" rel="noopener">Kod na GitHubie</a>
+            <span class="footer__links">
+                <a href="data/offers.csv" download="job-market-tracker.csv">Pobierz dane (CSV)</a>
+                <a href="https://github.com/hstrekowski/JobMarketTracker" target="_blank" rel="noopener">Kod na GitHubie</a>
+            </span>
         </div>
     </footer>
 
