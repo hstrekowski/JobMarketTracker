@@ -13,9 +13,22 @@ namespace JobMarketTracker
             var csvPath = args.Length > 0 ? args[0] : DefaultCsvPath;
             var today = GetPolishDate();
 
+            var scrapeResult = await ScrapeAsync();
+
+            var inconsistencies = OfferCountValidator.FindLevelInconsistencies(scrapeResult.Counts);
+            ReportInconsistencies(inconsistencies);
+
+            var validCounts = OfferCountValidator.ExcludeInconsistentLevels(scrapeResult.Counts, inconsistencies);
+            await SaveAsync(validCounts, today, csvPath);
+
+            return scrapeResult.Failures == 0 && inconsistencies.Count == 0 ? 0 : 1;
+        }
+
+        private static async Task<ScrapeResult> ScrapeAsync()
+        {
             using var httpClient = JustJoinClient.CreateHttpClient();
             var client = new JustJoinClient(httpClient);
-            var results = new List<OfferCount>();
+            var counts = new List<OfferCount>();
             var failures = 0;
 
             foreach (var technology in TrackedSearches.Technologies)
@@ -24,13 +37,13 @@ namespace JobMarketTracker
                 {
                     foreach (var experienceLevel in TrackedSearches.ExperienceLevels)
                     {
-                        var label = $"{technology.Name,-8} {location.Name,-12} {experienceLevel.Name,-22}";
+                        var label = FormatLabel(technology, location, experienceLevel);
 
                         try
                         {
-                            var result = await client.GetOfferCountAsync(technology, location, experienceLevel);
-                            results.Add(result);
-                            Console.WriteLine($"{label} {result.Offers,6}");
+                            var count = await client.GetOfferCountAsync(technology, location, experienceLevel);
+                            counts.Add(count);
+                            Console.WriteLine($"{label} {count.Offers,6}");
                         }
                         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidDataException)
                         {
@@ -43,19 +56,42 @@ namespace JobMarketTracker
                 }
             }
 
-            if (results.Count > 0)
+            return new ScrapeResult(counts, failures);
+        }
+
+        private static void ReportInconsistencies(IReadOnlyList<LevelInconsistency> inconsistencies)
+        {
+            foreach (var inconsistency in inconsistencies)
             {
-                var records = results.Select(result => new OfferRecord(
-                    today,
-                    result.Technology.Slug,
-                    result.Location.Slug,
-                    result.ExperienceLevel.Slug,
-                    result.Offers));
-                await new CsvOfferStore(csvPath).UpsertAsync(records);
-                Console.WriteLine($"Saved {results.Count} rows for {today:yyyy-MM-dd} to {csvPath}");
+                Console.Error.WriteLine(
+                    $"{inconsistency.Technology.Name,-8} {inconsistency.Location.Name,-12} INCONSISTENT: " +
+                    $"experience levels sum to {inconsistency.LevelsSum}, total is {inconsistency.Total}. " +
+                    "Experience level rows skipped, check the experience-levels filter on justjoin.it");
+            }
+        }
+
+        private static async Task SaveAsync(IReadOnlyList<OfferCount> counts, DateOnly date, string csvPath)
+        {
+            if (counts.Count == 0)
+            {
+                Console.Error.WriteLine("Nothing to save");
+                return;
             }
 
-            return failures == 0 ? 0 : 1;
+            var records = counts.Select(count => new OfferRecord(
+                date,
+                count.Technology.Slug,
+                count.Location.Slug,
+                count.ExperienceLevel.Slug,
+                count.Offers));
+
+            await new CsvOfferStore(csvPath).UpsertAsync(records);
+            Console.WriteLine($"Saved {counts.Count} rows for {date:yyyy-MM-dd} to {csvPath}");
+        }
+
+        private static string FormatLabel(Technology technology, Location location, ExperienceLevel experienceLevel)
+        {
+            return $"{technology.Name,-8} {location.Name,-12} {experienceLevel.Name,-22}";
         }
 
         private static DateOnly GetPolishDate()
