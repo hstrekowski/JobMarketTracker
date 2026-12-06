@@ -1,10 +1,13 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
+using System.Text.Json;
 
 namespace JobMarketTracker
 {
     public static class Program
     {
         private const string DefaultCsvPath = "data/offers.csv";
+        private const string UpdatedAtFileName = "updated.json";
 
         public static async Task<int> Main(string[] args)
         {
@@ -93,7 +96,17 @@ namespace JobMarketTracker
                 count.Offers));
 
             await store.UpsertAsync(records);
+            await WriteUpdatedAtAsync(csvPath);
             Console.WriteLine($"Saved {counts.Count} rows for {date:yyyy-MM-dd} to {csvPath}");
+        }
+
+        private static async Task WriteUpdatedAtAsync(string csvPath)
+        {
+            var directory = Path.GetDirectoryName(Path.GetFullPath(csvPath)) ?? ".";
+            var updatedAt = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            var json = JsonSerializer.Serialize(new { updatedAt });
+
+            await File.WriteAllTextAsync(Path.Combine(directory, UpdatedAtFileName), json + "\n", new UTF8Encoding(false));
         }
 
         private static async Task WriteReportAsync(CsvOfferStore store, DateOnly date, string reportPath)

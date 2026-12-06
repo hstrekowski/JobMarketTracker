@@ -93,6 +93,7 @@ date,technology,location,experience,offers
 ```
 src/JobMarketTracker/       C# console app (scraper)
 data/offers.csv             collected data
+data/updated.json           time of the last successful scrape
 site/                       dashboard (index.html, style.css, app.js)
 .github/workflows/
   scrape.yml                daily scrape, data commit, deploy and email report

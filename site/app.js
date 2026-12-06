@@ -43,14 +43,25 @@ const numberFormat = new Intl.NumberFormat('pl-PL');
 const percentFormat = new Intl.NumberFormat('pl-PL', { style: 'percent', maximumFractionDigits: 0 });
 const shortDateFormat = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' });
 const longDateFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const updatedFormat = new Intl.DateTimeFormat('pl-PL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Warsaw',
+});
 
 const state = loadFilters();
 const hiddenTechnologies = new Set([MARKET.slug]);
 const charts = {};
 let dataset = null;
+let updatedAt = null;
 
 async function init() {
     setupThemeToggle();
+
+    const updatedAtRequest = loadUpdatedAt();
 
     try {
         const response = await fetch('data/offers.csv', { cache: 'no-cache' });
@@ -67,8 +78,23 @@ async function init() {
         return;
     }
 
+    updatedAt = await updatedAtRequest;
     renderFilters();
     render();
+}
+
+async function loadUpdatedAt() {
+    try {
+        const response = await fetch('data/updated.json', { cache: 'no-cache' });
+        if (!response.ok) {
+            return null;
+        }
+
+        const date = new Date((await response.json()).updatedAt);
+        return Number.isNaN(date.getTime()) ? null : date;
+    } catch (error) {
+        return null;
+    }
 }
 
 function parseCsv(text) {
@@ -170,7 +196,8 @@ function render() {
 }
 
 function renderUpdated() {
-    document.getElementById('updated').textContent = `Aktualizacja: ${formatLongDate(dataset.latestDate)}`;
+    const text = updatedAt ? updatedFormat.format(updatedAt) : formatLongDate(dataset.latestDate);
+    document.getElementById('updated').textContent = `Ostatnia aktualizacja: ${text}`;
 }
 
 function renderKpis() {
@@ -187,36 +214,12 @@ function renderKpis() {
             <article class="kpi" style="--series: var(${technology.color})">
                 <div class="kpi__name"><span class="kpi__dot"></span>${technology.name}</div>
                 <div class="kpi__value">${formatValue(current)}</div>
-                <div class="kpi__share">${describeShare(technology, current)}</div>
                 <div class="kpi__deltas">
                     ${renderDelta(current, previousValue, 'vs poprzedni dzień')}
                     ${renderDelta(current, weekAgoValue, 'vs tydzień temu')}
                 </div>
             </article>`;
     }).join('');
-}
-
-function describeShare(technology, current) {
-    if (current === null) {
-        return 'brak danych';
-    }
-
-    if (state.location !== ALL_LOCATIONS) {
-        const total = dataset.get(dataset.latestDate, technology.slug, ALL_LOCATIONS, state.experience);
-        return total ? `${formatShare(current / total)} ofert z całej Polski` : '&nbsp;';
-    }
-
-    if (state.experience !== ALL_LEVELS) {
-        const total = dataset.get(dataset.latestDate, technology.slug, state.location, ALL_LEVELS);
-        return total ? `${formatShare(current / total)} wszystkich ofert` : '&nbsp;';
-    }
-
-    if (technology.slug !== MARKET.slug) {
-        const market = dataset.get(dataset.latestDate, MARKET.slug, state.location, state.experience);
-        return market ? `${formatShare(current / market)} całego rynku IT` : 'wszystkie oferty w Polsce';
-    }
-
-    return 'wszystkie oferty w Polsce';
 }
 
 function renderDelta(current, past, label) {
@@ -330,7 +333,6 @@ function renderHeatmap() {
         </thead>`;
 
     const rows = SERIES.map(technology => {
-        const total = dataset.get(latest, technology.slug, ALL_LOCATIONS, state.experience);
         const isMarket = technology.slug === MARKET.slug;
 
         const cells = LOCATIONS.map(location => {
@@ -343,16 +345,12 @@ function renderHeatmap() {
                 intensity > 0.55 ? 'heatmap__cell--strong' : '',
                 location.slug === state.location ? 'is-selected' : '',
             ].filter(Boolean).join(' ');
-            const share = location.slug !== ALL_LOCATIONS && value !== null && total
-                ? `<span class="heatmap__share">${formatShare(value / total)} PL</span>`
-                : '<span class="heatmap__share">&nbsp;</span>';
             const title = `${technology.name}, ${location.name}, ${experienceName(state.experience)}: ${formatValue(value)} ofert. Otwórz na justjoin.it`;
 
             return `
                 <td class="${classes}" style="--intensity: ${(intensity * 85).toFixed(1)}%">
                     <a href="${offersUrl(technology.slug, location.slug, state.experience)}" target="_blank" rel="noopener" title="${title}">
                         <span class="heatmap__value">${formatValue(value)}</span>
-                        ${share}
                     </a>
                 </td>`;
         }).join('');
