@@ -28,7 +28,7 @@ namespace JobMarketTracker
             await SaveAsync(rows.Values, cancellationToken);
         }
 
-        private async Task<IReadOnlyList<OfferRecord>> LoadAsync(CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<OfferRecord>> LoadAsync(CancellationToken cancellationToken = default)
         {
             if (!File.Exists(_path))
             {
