@@ -6,6 +6,7 @@ const TECHNOLOGIES = [
 
 const LOCATIONS = [
     { slug: 'all-locations', name: 'Cała Polska' },
+    { slug: 'remote', name: 'Zdalnie' },
     { slug: 'gdansk', name: 'Gdańsk' },
     { slug: 'poznan', name: 'Poznań' },
     { slug: 'warszawa', name: 'Warszawa' },

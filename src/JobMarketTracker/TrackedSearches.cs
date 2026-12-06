@@ -12,6 +12,7 @@ namespace JobMarketTracker
         public static readonly IReadOnlyList<Location> Locations =
         [
             new("all-locations", "Cała Polska"),
+            new("remote", "Zdalnie"),
             new("gdansk", "Gdańsk"),
             new("poznan", "Poznań"),
             new("warszawa", "Warszawa"),
