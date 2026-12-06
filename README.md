@@ -14,7 +14,7 @@ Every day a GitHub Actions workflow runs a C# scraper that collects the number o
 | Location | All of Poland, Remote, Gdańsk, Poznań, Warszawa, Bydgoszcz |
 | Experience level | All, Intern, Junior, Mid, Senior, Team Leader / Manager, C-level |
 
-That gives 168 measurements per day. The results are appended to a CSV file in this repository and published to GitHub Pages, where a static dashboard shows current numbers, day-over-day and week-over-week changes, trends over time, a technology × location heatmap and the experience level structure of the market.
+That gives 168 measurements per day. The results are appended to a CSV file in this repository and published to GitHub Pages, where a static dashboard shows current numbers, day-over-day and week-over-week changes, trends over time, a technology × location heatmap and the experience level structure of the market. The collected data can be downloaded as CSV directly from the dashboard.
 
 The whole pipeline runs without any manual work: scraping, committing the data and deploying the site.
 
