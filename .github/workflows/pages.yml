@@ -43,6 +43,9 @@ jobs:
           mkdir -p _site/data
           cp -r site/. _site/
           cp data/offers.csv _site/data/offers.csv
+          if [ -f data/updated.json ]; then
+            cp data/updated.json _site/data/updated.json
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
