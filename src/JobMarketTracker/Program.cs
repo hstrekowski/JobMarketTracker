@@ -64,7 +64,7 @@ namespace JobMarketTracker
             foreach (var inconsistency in inconsistencies)
             {
                 Console.Error.WriteLine(
-                    $"{inconsistency.Technology.Name,-8} {inconsistency.Location.Name,-12} INCONSISTENT: " +
+                    $"{inconsistency.Technology.Name,-22} {inconsistency.Location.Name,-12} INCONSISTENT: " +
                     $"experience levels sum to {inconsistency.LevelsSum}, total is {inconsistency.Total}. " +
                     "Experience level rows skipped, check the experience-levels filter on justjoin.it");
             }
@@ -91,7 +91,7 @@ namespace JobMarketTracker
 
         private static string FormatLabel(Technology technology, Location location, ExperienceLevel experienceLevel)
         {
-            return $"{technology.Name,-8} {location.Name,-12} {experienceLevel.Name,-22}";
+            return $"{technology.Name,-22} {location.Name,-12} {experienceLevel.Name,-22}";
         }
 
         private static DateOnly GetPolishDate()

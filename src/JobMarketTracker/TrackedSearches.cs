@@ -7,6 +7,7 @@ namespace JobMarketTracker
             new("net", ".NET"),
             new("java", "Java"),
             new("python", "Python"),
+            Technology.All,
         ];
 
         public static readonly IReadOnlyList<Location> Locations =
