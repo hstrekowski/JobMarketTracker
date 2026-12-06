@@ -8,8 +8,9 @@
     --axis: #c2c2c2;
     --border: rgba(11, 11, 11, 0.1);
     --hover: rgba(11, 11, 11, 0.05);
-    --accent: #257de0;
-    --accent-ink: #ffffff;
+    --control-active: #e8e8e8;
+    --control-active-border: #8c8c8c;
+    --control-active-ink: #111111;
     --up: #006c10;
     --down: #c4302f;
     --tech-net: #7c3aed;
@@ -44,8 +45,9 @@
         --axis: #474747;
         --border: rgba(255, 255, 255, 0.1);
         --hover: rgba(255, 255, 255, 0.06);
-        --accent: #338ced;
-        --accent-ink: #ffffff;
+        --control-active: #e6e6e6;
+        --control-active-border: #e6e6e6;
+        --control-active-ink: #111111;
         --up: #53c556;
         --down: #eb6263;
         --tech-net: #9f6ef5;
@@ -78,8 +80,9 @@
     --axis: #474747;
     --border: rgba(255, 255, 255, 0.1);
     --hover: rgba(255, 255, 255, 0.06);
-    --accent: #338ced;
-    --accent-ink: #ffffff;
+    --control-active: #e6e6e6;
+    --control-active-border: #e6e6e6;
+    --control-active-ink: #111111;
     --up: #53c556;
     --down: #eb6263;
     --tech-net: #9f6ef5;
@@ -260,8 +263,9 @@ p {
 }
 
 .segmented__option[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--control-active);
+    color: var(--control-active-ink);
+    box-shadow: inset 0 0 0 1px var(--control-active-border);
 }
 
 .segmented--small .segmented__option {
@@ -414,7 +418,9 @@ p {
 }
 
 .heatmap th.is-selected {
-    color: var(--accent);
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 .heatmap__cell {
@@ -437,7 +443,7 @@ p {
 }
 
 .heatmap__cell.is-selected {
-    box-shadow: inset 0 0 0 2px var(--accent);
+    box-shadow: inset 0 0 0 2px var(--control-active-border);
 }
 
 .heatmap__cell a {
