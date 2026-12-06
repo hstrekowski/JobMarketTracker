@@ -9,7 +9,6 @@
     --border: rgba(255, 255, 255, 0.1);
     --hover: rgba(255, 255, 255, 0.06);
     --control-active: #e6e6e6;
-    --control-active-border: #e6e6e6;
     --control-active-ink: #111111;
     --up: #53c556;
     --down: #eb6263;
@@ -18,7 +17,6 @@
     --tech-python: #25a3c8;
     --tech-all: #cfcfcf;
     --heat: #e6e6e6;
-    --heat-strong-ink: #111111;
     --level-1: #f2f2f2;
     --level-2: #d1d1d1;
     --level-3: #adadad;
@@ -181,7 +179,6 @@ p {
 .segmented__option[aria-pressed="true"] {
     background: var(--control-active);
     color: var(--control-active-ink);
-    box-shadow: inset 0 0 0 1px var(--control-active-border);
 }
 
 .segmented--small .segmented__option {
@@ -345,7 +342,7 @@ p {
 }
 
 .heatmap__cell--strong {
-    color: var(--heat-strong-ink);
+    color: #111111;
 }
 
 .heatmap__row--market th,
@@ -354,7 +351,7 @@ p {
 }
 
 .heatmap__cell.is-selected {
-    box-shadow: inset 0 0 0 2px var(--control-active-border);
+    box-shadow: inset 0 0 0 2px var(--control-active);
 }
 
 .heatmap__cell a {
