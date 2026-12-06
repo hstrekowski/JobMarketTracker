@@ -67,7 +67,7 @@ https://justjoin.it/job-offers/gdansk/net?experience-levels=junior
 | Data | CSV stored in the repository |
 | Automation | GitHub Actions: scheduled workflow, reusable workflow, job dependencies, concurrency control, scoped permissions |
 | Hosting | GitHub Pages deployed from GitHub Actions |
-| Frontend | HTML, CSS, vanilla JavaScript, Chart.js, light and dark theme, responsive layout |
+| Frontend | HTML, CSS, vanilla JavaScript, Chart.js, dark theme, responsive layout |
 
 ## Data format
 

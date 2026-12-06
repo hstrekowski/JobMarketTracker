@@ -1,78 +1,4 @@
 :root {
-    color-scheme: light;
-    --page: #f9f9f9;
-    --surface: #ffffff;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --grid: #e7e7e7;
-    --axis: #c2c2c2;
-    --border: rgba(11, 11, 11, 0.1);
-    --hover: rgba(11, 11, 11, 0.05);
-    --control-active: #e8e8e8;
-    --control-active-border: #8c8c8c;
-    --control-active-ink: #111111;
-    --up: #006c10;
-    --down: #c4302f;
-    --tech-net: #7c3aed;
-    --tech-java: #e8590c;
-    --tech-python: #2f6fb0;
-    --tech-all: #4a4a4a;
-    --heat: #3d3d3d;
-    --heat-strong-ink: #ffffff;
-    --level-1: #ababab;
-    --level-2: #8e8e8e;
-    --level-3: #727272;
-    --level-4: #575757;
-    --level-5: #3d3d3d;
-    --level-6: #222222;
-    --level-1-ink: #111111;
-    --level-2-ink: #111111;
-    --level-3-ink: #ffffff;
-    --level-4-ink: #ffffff;
-    --level-5-ink: #ffffff;
-    --level-6-ink: #ffffff;
-    --radius: 12px;
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-        color-scheme: dark;
-        --page: #0b0b0b;
-        --surface: #191919;
-        --text-primary: #efefef;
-        --text-secondary: #9c9c9c;
-        --grid: #303030;
-        --axis: #474747;
-        --border: rgba(255, 255, 255, 0.1);
-        --hover: rgba(255, 255, 255, 0.06);
-        --control-active: #e6e6e6;
-        --control-active-border: #e6e6e6;
-        --control-active-ink: #111111;
-        --up: #53c556;
-        --down: #eb6263;
-        --tech-net: #9f6ef5;
-        --tech-java: #ee6a2c;
-        --tech-python: #25a3c8;
-        --tech-all: #cfcfcf;
-        --heat: #e6e6e6;
-        --heat-strong-ink: #111111;
-        --level-1: #f2f2f2;
-        --level-2: #d1d1d1;
-        --level-3: #adadad;
-        --level-4: #8a8a8a;
-        --level-5: #696969;
-        --level-6: #4d4d4d;
-        --level-1-ink: #111111;
-        --level-2-ink: #111111;
-        --level-3-ink: #111111;
-        --level-4-ink: #111111;
-        --level-5-ink: #ffffff;
-        --level-6-ink: #ffffff;
-    }
-}
-
-:root[data-theme="dark"] {
     color-scheme: dark;
     --page: #0b0b0b;
     --surface: #191919;
@@ -105,6 +31,8 @@
     --level-4-ink: #111111;
     --level-5-ink: #ffffff;
     --level-6-ink: #ffffff;
+    --radius: 12px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -173,20 +101,6 @@ p {
     text-align: right;
 }
 
-.icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
 .download-button {
     display: inline-flex;
     align-items: center;
@@ -203,8 +117,7 @@ p {
     white-space: nowrap;
 }
 
-.download-button:hover,
-.icon-button:hover {
+.download-button:hover {
     background: var(--hover);
 }
 
