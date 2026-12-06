@@ -1,0 +1,18 @@
+# Normalize line endings: LF in the repo and on the Linux runner, regardless of the editor's OS
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Daily data file: always LF, so bot commits from Actions and local runs don't fight over line endings
+*.csv text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
