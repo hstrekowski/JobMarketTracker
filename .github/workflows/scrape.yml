@@ -2,7 +2,7 @@ name: Scrape job offers
 
 on:
   schedule:
-    - cron: "13 5 * * *"
+    - cron: "17 1,3,5,7,9,11,13,23 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -10,7 +10,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: data
+
+      - name: Check today's data
+        id: check
+        run: |
+          today=$(TZ=Europe/Warsaw date +%F)
+
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && grep -q "^$today," data/offers.csv; then
+            echo "Data for $today already collected, skipping"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   scrape:
+    needs: check
+    if: ${{ needs.check.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -69,7 +99,7 @@ jobs:
 
   deploy:
     needs: scrape
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.scrape.result != 'skipped' }}
 
     permissions:
       contents: read
