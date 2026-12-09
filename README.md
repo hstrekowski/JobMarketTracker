@@ -21,7 +21,10 @@ The whole pipeline runs without any manual work: scraping, committing the data a
 ## How it works
 
 ```
-GitHub Actions (daily, 05:13 UTC)
+GitHub Actions (scheduled every 2 hours from 23:17 to 13:17 UTC)
+  |
+  +-- check job
+  |     skips scheduled runs once today's data is already collected
   |
   +-- scrape job (.NET 10)
   |     JustJoinClient       fetches 168 listing pages
@@ -56,6 +59,7 @@ https://justjoin.it/job-offers/gdansk/net?experience-levels=junior
 - justjoin.it silently ignores unknown filters, so the experience level counts are validated against the total; inconsistent rows are not saved and the run fails
 - Successful results are saved even if some requests fail
 - Running the scraper more than once a day overwrites that day's rows instead of duplicating them
+- GitHub often delays scheduled workflows by many hours, so the workflow is scheduled several times a day; the first run that gets through collects the data and the later ones skip themselves. Manual runs always scrape
 - A failed run turns the workflow red and GitHub sends an email notification
 - A successful run sends an email with the offer counts per technology and location, the change since the previous measurement and a link to the dashboard
 
